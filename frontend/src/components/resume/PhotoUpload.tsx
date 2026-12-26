@@ -1,171 +1,111 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
-import { User, Loader2, Trash2 } from 'lucide-react';
+import { useRef, useState, type ChangeEvent } from 'react';
+import Image from 'next/image';
+import { Camera, Loader2, Trash2, UserRound } from 'lucide-react';
 
 import apiClient from '@/lib/api-client';
 import { Button } from '@/components/ui/button';
+import brand from '@/components/landing/Brand.module.css';
 
 export interface PhotoUploadProps {
- resumeId: string;
- currentPhotoUrl: string | null;
- onUploaded: (photoUrl: string) => void;
- onDeleted: () => void;
+  resumeId: string;
+  currentPhotoUrl: string | null;
+  onChange: (photoUrl: string | null) => void;
 }
 
-const MAX_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB
+const formats = ['image/jpg', 'image/jpeg', 'image/png', 'image/webp'];
 
-export function PhotoUpload({
- resumeId,
- currentPhotoUrl,
- onUploaded,
- onDeleted,
-}: PhotoUploadProps) {
- const fileInputRef = useRef<HTMLInputElement>(null);
- const [isUploading, setIsUploading] = useState(false);
- const [isDeleting, setIsDeleting] = useState(false);
- const [error, setError] = useState<string | null>(null);
+export function PhotoUpload({ resumeId, currentPhotoUrl, onChange }: PhotoUploadProps) {
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const url = `/api/resumes/${resumeId}/photo`;
 
- function triggerFileSelect() {
- setError(null);
- fileInputRef.current?.click();
- }
+  async function upload(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (file.type && !formats.includes(file.type)) {
+      setError('Pilih foto dalam format JPG, PNG, atau WebP.');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setError('Ukuran foto melebihi 2 MB. Pilih file yang lebih kecil.');
+      return;
+    }
 
- async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
- const file = e.target.files?.[0];
- // Reset the input so the same file can be selected again if needed
- e.target.value = '';
+    setError(null);
+    setBusy(true);
+    try {
+      const data = new FormData();
+      data.append('photo', file);
+      const res = await apiClient.post<{ data: { photo_url: string } }>(url, data, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      onChange(res.data.data.photo_url);
+    } catch {
+      setError('Foto gagal diunggah. Silakan coba lagi.');
+    } finally {
+      setBusy(false);
+    }
+  }
 
- if (!file) return;
+  async function removePhoto() {
+    if (!window.confirm('Hapus foto profil dari resume ini?')) return;
+    setError(null);
+    setBusy(true);
+    try {
+      await apiClient.delete(url);
+      onChange(null);
+    } catch {
+      setError('Foto gagal dihapus. Silakan coba lagi.');
+    } finally {
+      setBusy(false);
+    }
+  }
 
- if (file.size > MAX_SIZE_BYTES) {
- setError('Ukuran file melebihi batas 2MB.');
- return;
- }
-
- setError(null);
- setIsUploading(true);
-
- try {
- const formData = new FormData();
- formData.append('photo', file);
-
- const res = await apiClient.post<{ success: boolean; data: { photo_url: string } }>(
- `/api/resumes/${resumeId}/photo`,
- formData,
- );
-
- onUploaded(res.data.data.photo_url);
- } catch (err: unknown) {
- const message =
- (err as { response?: { data?: { message?: string } } })?.response?.data?.message ??
- 'Gagal mengunggah foto. Coba lagi.';
- setError(message);
- } finally {
- setIsUploading(false);
- }
- }
-
- async function handleDelete() {
- setError(null);
- setIsDeleting(true);
-
- try {
- await apiClient.delete(`/api/resumes/${resumeId}/photo`);
- onDeleted();
- } catch (err: unknown) {
- const message =
- (err as { response?: { data?: { message?: string } } })?.response?.data?.message ??
- 'Gagal menghapus foto. Coba lagi.';
- setError(message);
- } finally {
- setIsDeleting(false);
- }
- }
-
- const isBusy = isUploading || isDeleting;
-
- return (
- <div className="flex flex-col gap-3">
- <span className="text-sm font-medium text-foreground">Foto Profil</span>
-
- <div className="flex items-center gap-4">
- {/* Avatar preview */}
- <div
- className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-border bg-background"
- aria-label="Foto profil"
- >
- {currentPhotoUrl ? (
- <img
- src={currentPhotoUrl}
- alt="Foto profil"
- className="h-full w-full object-cover"
- />
- ) : (
- <User className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
- )}
-
- {isBusy && (
- <div className="absolute inset-0 flex items-center justify-center rounded-full dark:bg-black/50 bg-black/30">
- <Loader2 className="h-5 w-5 animate-spin text-white" aria-hidden="true" />
- </div>
- )}
- </div>
-
- {/* Actions */}
- <div className="flex flex-col gap-1.5">
- <div className="flex items-center gap-2">
- <Button
- type="button"
- variant="outline"
- size="sm"
- onClick={triggerFileSelect}
- disabled={isBusy}
- >
- {isUploading ? 'Mengunggah...' : 'Ganti Foto'}
- </Button>
-
- {currentPhotoUrl && (
- <Button
- type="button"
- variant="ghost"
- size="sm"
- className="text-red-400 hover:text-red-400"
- onClick={handleDelete}
- disabled={isBusy}
- aria-label="Hapus foto profil"
- >
- <Trash2 className="h-4 w-4 mr-1" aria-hidden="true" />
- {isDeleting ? 'Menghapus...' : 'Hapus Foto'}
- </Button>
- )}
- </div>
-
- <p className="text-xs text-muted-foreground">
- Maks. 2MB. Format: JPG, PNG, WebP
- </p>
- </div>
- </div>
-
- {error && (
- <p className="text-xs text-red-400" role="alert">
- {error}
- </p>
- )}
-
- {/* Hidden file input */}
- <input
- ref={fileInputRef}
- type="file"
- accept="image/jpg,image/jpeg,image/png,image/webp"
- className="hidden"
- onChange={handleFileChange}
- aria-hidden="true"
- />
- </div>
- );
+  return (
+    <div className="relative isolate flex items-center gap-3 overflow-hidden rounded-t-3xl border-b bg-muted p-4 sm:gap-5 sm:px-7 sm:py-5 sm:[@media(max-height:700px)]:py-3">
+      <Image
+        src="/images/alpine-valley.png"
+        alt=""
+        fill
+        sizes="(max-width: 1023px) 100vw, 950px"
+        className={`${brand.scenery} -z-10 object-cover object-[center_84%] mask-[linear-gradient(100deg,transparent_35%,black_85%)] max-sm:opacity-15`}
+      />
+      <div className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-background text-(--blue) shadow-sm ring-2 ring-white sm:size-18 dark:ring-border">
+        {currentPhotoUrl ? (
+          <Image unoptimized src={currentPhotoUrl} alt="Foto profil" fill className="object-cover" />
+        ) : (
+          <UserRound className="size-7 sm:size-8" strokeWidth={1.6} aria-hidden />
+        )}
+        {busy && (
+          <span className="absolute inset-0 grid place-items-center bg-black/40 text-white" role="status">
+            <Loader2 className="size-5 animate-spin" aria-hidden />
+            <span className="sr-only">Memperbarui foto</span>
+          </span>
+        )}
+      </div>
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" variant="outline" className="bg-background px-3.5 shadow-none"
+            onClick={() => fileInput.current?.click()} disabled={busy} aria-describedby="photo-help">
+            <Camera aria-hidden />{currentPhotoUrl ? 'Ganti foto' : 'Unggah foto'}
+          </Button>
+          {currentPhotoUrl && (
+            <Button type="button" size="icon" variant="outline" className="text-(--error) shadow-none"
+              onClick={removePhoto} disabled={busy} title="Hapus foto profil" aria-label="Hapus foto profil">
+              <Trash2 aria-hidden />
+            </Button>
+          )}
+        </div>
+        <p id="photo-help" className="text-xs text-muted-foreground">JPG, PNG, WebP · <span className="whitespace-nowrap">Maks. 2 MB</span></p>
+        {error && <p className="max-w-64 text-xs text-(--error)" role="alert">{error}</p>}
+        <input ref={fileInput} type="file" accept={formats.join(',')} hidden onChange={upload} />
+      </div>
+    </div>
+  );
 }
 
 export default PhotoUpload;
-
-

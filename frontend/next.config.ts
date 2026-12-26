@@ -29,6 +29,22 @@ const nextConfig: NextConfig = {
         ]
       : [];
   },
+
+  // Redirect old Loker routes to new location
+  async redirects() {
+    return [
+      {
+        source: "/loker",
+        destination: "/dashboard/loker",
+        permanent: true,
+      },
+      {
+        source: "/loker/saved",
+        destination: "/dashboard/loker/saved",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

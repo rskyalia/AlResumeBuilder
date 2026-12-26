@@ -54,7 +54,7 @@ export default function ATSScorePage() {
  </Link>
  </Button>
  <h1 className="text-xl font-semibold text-foreground sm:text-2xl">
- Skor <span className="text-primary">ATS</span>
+ Skor <em>ATS</em>
  </h1>
  </div>
 

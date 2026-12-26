@@ -1,51 +1,25 @@
-'use client';
-
-import React from 'react';
-import { Zap, Coins } from 'lucide-react';
-
-import { Badge } from '@/components/ui/badge';
-import { cn } from '@/lib/utils';
+import { Coins, Zap } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export interface CreditBadgeProps {
- plan: 'free' | 'pro';
- credits: number;
- className?: string;
+  plan: "free" | "pro";
+  credits: number;
+  className?: string;
 }
 
 export function CreditBadge({ plan, credits, className }: CreditBadgeProps) {
- if (plan === 'pro') {
- return (
- <Badge
- className={cn(
- 'flex items-center gap-1 border-teal-500/30 bg-teal-500/15 dark:bg-teal-500/20 text-teal-700 dark:text-teal-300',
- className,
- )}
- >
- <Zap className="h-3 w-3" aria-hidden="true" />
- <span>Pro</span>
- </Badge>
- );
- }
-
- return (
- <div className={cn('flex items-center gap-1.5', className)}>
- <Badge variant="secondary" className="flex items-center gap-1">
- <span>Free</span>
- </Badge>
- <Badge
- variant="outline"
- className={cn(
- 'flex items-center gap-1',
- credits === 0 && 'border-red-500/30 text-red-400 bg-red-500/10',
- )}
- title={`${credits} kredit resume tersisa`}
- >
- <Coins className="h-3 w-3" aria-hidden="true" />
- <span>{credits} kredit</span>
- </Badge>
- </div>
- );
+  const pro = plan === "pro";
+  const Icon = pro ? Zap : Coins;
+  return (
+    <span className={cn(
+      "inline-flex items-center gap-2 rounded-full bg-(--tint) px-3 py-1.5 text-xs font-semibold text-(--blue)",
+      !pro && credits === 0 && "bg-rose-500/10 text-(--error)",
+      className,
+    )}>
+      <Icon size={15} aria-hidden="true" />
+      {pro ? "Pro" : `Gratis · ${credits} kredit`}
+    </span>
+  );
 }
 
 export default CreditBadge;
-

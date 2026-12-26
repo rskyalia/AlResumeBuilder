@@ -396,7 +396,7 @@ function ExperienceModal({ open, onOpenChange, initial, onSave }: ExperienceModa
             <Button 
               type="submit" 
               disabled={submitting}
-              className="bg-gradient-to-r from-teal-500 to-emerald-500 text-white shadow-md hover:from-teal-600 hover:to-emerald-600 hover:shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="h-11 px-6"
             >
               {submitting ? 'Menyimpan...' : 'Simpan'}
             </Button>
@@ -534,7 +534,7 @@ export function ExperienceForm({ resumeId }: ExperienceFormProps) {
     }
     if (type === 'organisasi') {
       return (
-        <Badge className="bg-teal-100 text-teal-800 border-teal-200 hover:bg-teal-100 dark:bg-teal-900/30 dark:text-teal-300 dark:border-teal-800">
+        <Badge className="bg-accent text-accent-foreground border-border hover:bg-accent">
           Organisasi
         </Badge>
       );

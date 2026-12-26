@@ -163,7 +163,7 @@ function ProjectModal({ open, onOpenChange, initial, onSave }: ProjectModalProps
  <Button 
  type="submit" 
  disabled={submitting}
- className="bg-gradient-to-r from-teal-500 to-emerald-500 text-white shadow-md hover:from-teal-600 hover:to-emerald-600 hover:shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+ className="h-11 px-6"
  >
  {submitting ? 'Menyimpan...' : 'Simpan'}
  </Button>
@@ -287,7 +287,7 @@ export function ProjectsForm({ resumeId }: ProjectsFormProps) {
  href={entry.url}
  target="_blank"
  rel="noopener noreferrer"
- className="inline-flex items-center gap-0.5 text-xs text-teal-600 dark:text-teal-400 hover:underline"
+ className="inline-flex items-center gap-0.5 text-xs text-accent-foreground hover:underline"
  onClick={(e) => e.stopPropagation()}
  >
  <ExternalLink className="h-3 w-3" aria-hidden="true" />

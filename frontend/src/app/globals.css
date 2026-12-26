@@ -1,96 +1,51 @@
 @import "tailwindcss";
 
-/* ─── Palette reference
-   Primary:   #6DAFA7 Teal | #B8D8C7 Mint | #FFE779 Pastel Yellow
-   Secondary: #F4C2C9 Light Pink | #E26E85 Rose | #F8AB5D Soft Orange
-   BG:        #EAF9F3 Very Light Mint | #B0D7C0 Soft Green | #FFFFFF White
-   Text:      #22272E Charcoal | #63737A Blue Gray
-*/
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
-    /* background: white */
-    --background: 0 0% 100%;
-    /* foreground: charcoal #22272E → hsl(210,13%,16%) */
-    --foreground: 210 13% 16%;
-
-    /* card: white */
-    --card: 0 0% 100%;
-    --card-foreground: 210 13% 16%;
-
-    --popover: 0 0% 100%;
-    --popover-foreground: 210 13% 16%;
-
-    /* primary: teal #6DAFA7 → hsl(174,24%,56%) */
-    --primary: 174 24% 56%;
+    --background: 210 30% 99%;
+    --foreground: 201 22% 14%;
+    --primary: 201 22% 14%;
     --primary-foreground: 0 0% 100%;
-
-    /* secondary: very light mint #EAF9F3 → hsl(155,68%,95%) */
-    --secondary: 155 68% 95%;
-    --secondary-foreground: 210 13% 16%;
-
-    /* muted: soft green #B0D7C0 → hsl(145,28%,77%) */
-    --muted: 145 28% 77%;
-    --muted-foreground: 200 12% 43%;   /* blue gray #63737A */
-
-    /* accent: mint green #B8D8C7 → hsl(150,30%,78%) */
-    --accent: 150 30% 78%;
-    --accent-foreground: 210 13% 16%;
-
-    --destructive: 350 70% 55%;
-    --destructive-foreground: 0 0% 100%;
-
-    /* border: soft green */
-    --border: 145 28% 85%;
-    --input: 145 28% 85%;
-    /* ring: teal */
-    --ring: 174 24% 56%;
-
-    --radius: 0.625rem;
-
-    --chart-1: 174 24% 56%;
-    --chart-2: 150 30% 78%;
+    --muted: 217 50% 96%;
+    --muted-foreground: 203 13% 36%;
+    --accent: 219 68% 95%;
+    --accent-foreground: 211 36% 29%;
+    --destructive: 349 70% 44%;
+    --border: 210 24% 89%;
+    --ring: 212 41% 46%;
+    --radius: 0.9rem;
+    --chart-1: 208 42% 44%;
+    --chart-2: 168 35% 44%;
     --chart-3: 350 60% 65%;
-    --chart-4: 46 100% 74%;
+    --chart-4: 46 95% 69%;
     --chart-5: 28 90% 67%;
+    --display: var(--font-instrument), Georgia, serif;
   }
 
   .dark {
-    /* background: charcoal-tinted dark */
-    --background: 210 18% 12%;
-    --foreground: 155 40% 94%;
+    --background: 205 27% 10%;
+    --foreground: 204 27% 96%;
+    --primary: 210 33% 95%;
+    --primary-foreground: 205 27% 10%;
+    --muted: 209 25% 17%;
+    --muted-foreground: 209 22% 76%;
+    --accent: 212 32% 22%;
+    --accent-foreground: 211 72% 88%;
+    --destructive: 350 65% 44%;
+    --border: 207 20% 26%;
+    --ring: 210 65% 74%;
+  }
 
-    --card: 210 16% 16%;
-    --card-foreground: 155 40% 94%;
-
-    --popover: 210 16% 16%;
-    --popover-foreground: 155 40% 94%;
-
-    /* primary: brighter teal in dark */
-    --primary: 174 35% 62%;
-    --primary-foreground: 210 18% 12%;
-
-    --secondary: 210 16% 22%;
-    --secondary-foreground: 155 40% 94%;
-
-    --muted: 210 16% 22%;
-    --muted-foreground: 200 14% 58%;
-
-    --accent: 210 16% 26%;
-    --accent-foreground: 155 40% 94%;
-
-    --destructive: 350 60% 45%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 210 16% 26%;
-    --input: 210 16% 26%;
-    --ring: 174 35% 62%;
-
-    --chart-1: 174 35% 62%;
-    --chart-2: 150 30% 65%;
-    --chart-3: 350 60% 65%;
-    --chart-4: 46 100% 74%;
-    --chart-5: 28 90% 67%;
+  :root, .dark {
+    --card: var(--background);
+    --card-foreground: var(--foreground);
+    --popover: var(--background);
+    --popover-foreground: var(--foreground);
+    --secondary: var(--muted);
+    --secondary-foreground: var(--foreground);
+    --input: var(--border);
   }
 }
 
@@ -127,7 +82,7 @@
   body {
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: var(--font-geist-sans), Arial, sans-serif;
   }
 }
 
@@ -172,87 +127,3 @@
   to   { opacity: 1; transform: translateY(0);    }
 }
 .animate-fade-in-up { animation: fade-in-up 0.45s ease-out both; }
-
-/* ─── Gradient text — updated to palette teal → mint → yellow ──────────────── */
-.text-gradient-ai {
-  background: linear-gradient(90deg, #6DAFA7, #B8D8C7, #FFE779);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* ─── Landing page tokens — auto-switch light/dark ──────────────────────────
-   All landing components reference these vars so a single .dark toggle
-   on <html> flips every colour correctly.
-*/
-:root {
-  /* surfaces */
-  --lp-bg:           #ffffff;
-  --lp-bg-section:   #EAF9F3;
-  --lp-bg-alt:       #ffffff;
-  --lp-card:         #ffffff;
-  --lp-card-border:  rgba(109,175,167,0.25);
-
-  /* text */
-  --lp-text:         #22272E;
-  --lp-text-muted:   #63737A;
-
-  /* palette */
-  --lp-teal:         #6DAFA7;
-  --lp-mint:         #B8D8C7;
-  --lp-yellow:       #FFE779;
-  --lp-pink:         #F4C2C9;
-  --lp-rose:         #E26E85;
-  --lp-orange:       #F8AB5D;
-  --lp-bg-green:     #B0D7C0;
-
-  /* navbar glass */
-  --lp-nav-bg:       rgba(234,249,243,0.75);
-  --lp-nav-border:   rgba(109,175,167,0.25);
-  --lp-nav-shadow:   0 8px 32px rgba(109,175,167,0.12), inset 0 1px 0 rgba(255,255,255,0.7);
-
-  /* hero */
-  --lp-hero-bg:      #EAF9F3;
-  --lp-wave-fill:    #ffffff;
-
-  /* step/feature card */
-  --lp-step-bg:      #ffffff;
-  --lp-step-num-bg:  #ffffff;
-}
-
-.dark {
-  --lp-bg:           #171e25;
-  --lp-bg-section:   #1c2530;
-  --lp-bg-alt:       #171e25;
-  --lp-card:         #1e2a35;
-  --lp-card-border:  rgba(109,175,167,0.2);
-
-  --lp-text:         #e8f5f0;
-  --lp-text-muted:   #8aabb0;
-
-  /* palette stays same hue, slightly brighter in dark */
-  --lp-teal:         #7dc4bc;
-  --lp-mint:         #a0c8b5;
-  --lp-yellow:       #FFE779;
-  --lp-pink:         #f4c2c9;
-  --lp-rose:         #f08095;
-  --lp-orange:       #ffc07a;
-  --lp-bg-green:     #2a3d35;
-
-  --lp-nav-bg:       rgba(20,30,38,0.80);
-  --lp-nav-border:   rgba(109,175,167,0.20);
-  --lp-nav-shadow:   0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
-
-  --lp-hero-bg:      #171e25;
-  --lp-wave-fill:    #171e25;
-
-  --lp-step-bg:      #1e2a35;
-  --lp-step-num-bg:  #1e2a35;
-}
-
-/* floating illustration gentle bob */
-@keyframes illus-float {
-  0%,100% { transform: translateY(0px) rotate(0deg); }
-  50%     { transform: translateY(-10px) rotate(1.5deg); }
-}
-.animate-illus-float { animation: illus-float 5s ease-in-out infinite; }

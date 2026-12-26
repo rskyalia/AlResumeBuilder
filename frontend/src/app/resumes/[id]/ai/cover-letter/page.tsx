@@ -40,7 +40,7 @@ export default function CoverLetterPage() {
           </Link>
         </Button>
         <h1 className="text-xl font-semibold text-foreground">
-          <span className="text-gradient-ai">Cover</span> Letter
+          <em>Cover</em> Letter
         </h1>
       </div>
 

@@ -1,24 +1,20 @@
-'use client';
+"use client";
 
-import { Sun, Moon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { useTheme } from '@/hooks/useTheme';
+import { Sun, Moon } from "lucide-react";
+import { useTheme } from "@/hooks/useTheme";
 
 export function ThemeToggle() {
   const { isDark, toggleTheme } = useTheme();
+  const Icon = isDark ? Sun : Moon;
 
   return (
-    <Button
-      variant="ghost"
-      size="icon"
+    <button
+      type="button"
       onClick={toggleTheme}
-      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      aria-label={isDark ? "Gunakan tema terang" : "Gunakan tema gelap"}
+      className="grid size-10 cursor-pointer place-items-center rounded-full transition-colors hover:bg-(--tint)"
     >
-      {isDark ? (
-        <Sun className="h-4 w-4" aria-hidden="true" />
-      ) : (
-        <Moon className="h-4 w-4" aria-hidden="true" />
-      )}
-    </Button>
+      <Icon size={18} aria-hidden="true" />
+    </button>
   );
 }

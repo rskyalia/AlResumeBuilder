@@ -657,7 +657,7 @@ export function CoverLetterEditor({ resumeId, resume }: CoverLetterEditorProps) 
         <Button
           type="submit"
           disabled={isSubmitting || isGenerating}
-          className="gap-2 bg-gradient-to-r from-teal-500 to-emerald-500 text-white shadow-md hover:from-teal-600 hover:to-emerald-600 hover:shadow-lg transition-all duration-200"
+          className="gap-2 h-11 px-6"
         >
           {isGenerating ? 'Sedang Membuat...' : 'Buat Cover Letter'}
         </Button>
@@ -729,7 +729,7 @@ export function CoverLetterEditor({ resumeId, resume }: CoverLetterEditorProps) 
                 type="button"
                 size="sm"
                 onClick={handlePrint}
-                className="gap-1.5 bg-gradient-to-r from-teal-500 to-emerald-500 text-white shadow-sm hover:from-teal-600 hover:to-emerald-600 hover:shadow-md transition-all duration-200"
+                className="gap-1.5 h-11 px-6"
               >
                 <Printer className="h-3.5 w-3.5" aria-hidden="true" />
                 Cetak
@@ -739,7 +739,7 @@ export function CoverLetterEditor({ resumeId, resume }: CoverLetterEditorProps) 
                 type="button"
                 size="sm"
                 onClick={handleDownloadDOCX}
-                className="gap-1.5 bg-gradient-to-r from-teal-500 to-emerald-500 text-white shadow-sm hover:from-teal-600 hover:to-emerald-600 hover:shadow-md transition-all duration-200"
+                className="gap-1.5 h-11 px-6"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 Download DOCX

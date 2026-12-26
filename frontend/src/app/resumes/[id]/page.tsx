@@ -1,151 +1,141 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { ArrowLeft, Sparkles, BarChart2, Mail, FileDown } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, ChartNoAxesColumn, FileDown, Globe2, Mail, Share2 } from 'lucide-react';
 
 import type { Resume } from '@/types/resume';
 import apiClient from '@/lib/api-client';
-
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger,
+} from '@/components/ui/dialog';
 import { ResumeFormTabs } from '@/components/resume/ResumeFormTabs';
 import { ShareToggle } from '@/components/resume/ShareToggle';
 
-// --- AI Feature links
-
-const AI_LINKS = [
- {
- href: (id: string) => `/resumes/${id}/ai/summary`,
- label: 'AI Summary',
- icon: Sparkles,
- },
- {
- href: (id: string) => `/resumes/${id}/ai/ats-score`,
- label: 'Skor ATS',
- icon: BarChart2,
- },
- {
- href: (id: string) => `/resumes/${id}/ai/cover-letter`,
- label: 'Cover Letter',
- icon: Mail,
- },
- {
- href: (id: string) => `/resumes/${id}/export`,
- label: 'Export PDF',
- icon: FileDown,
- },
-] as const;
-
-// --- Component
+const tools = [
+  { path: 'ats-score', label: 'Cek skor ATS', icon: ChartNoAxesColumn },
+  { path: 'cover-letter', label: 'Buat surat lamaran', icon: Mail },
+];
 
 export default function ResumeBuilderPage() {
- const params = useParams<{ id: string }>();
- const id = params.id;
-
- const [resume, setResume] = useState<Resume | null>(null);
- const [isLoading, setIsLoading] = useState(true);
- const [loadError, setLoadError] = useState<string | null>(null);
-
- const fetchResume = useCallback(async () => {
- setIsLoading(true);
- setLoadError(null);
- try {
- const res = await apiClient.get<{ data: { resume: Resume } }>(`/api/resumes/${id}`);
- setResume(res.data.data.resume);
- } catch {
- setLoadError('Gagal memuat resume. Silakan coba lagi.');
- } finally {
- setIsLoading(false);
- }
- }, [id]);
-
- useEffect(() => {
- fetchResume();
- }, [fetchResume]);
-
- if (isLoading) {
- return (
- <div className="space-y-6 max-w-3xl">
- <div className="flex items-center gap-3">
- <Skeleton className="h-8 w-8 !rounded-xl" />
- <Skeleton className="h-6 w-48 !rounded-xl" />
- </div>
- <Skeleton className="h-10 w-full !rounded-xl" />
- <Skeleton className="h-64 w-full !rounded-xl" />
- </div>
- );
- }
-
- if (loadError || !resume) {
- return (
- <div className="max-w-md space-y-4">
- <Alert variant="destructive">
- <AlertTitle>Gagal memuat resume</AlertTitle>
- <AlertDescription>
- {loadError ?? 'Resume tidak ditemukan.'}
- </AlertDescription>
- </Alert>
- <div className="flex gap-2">
- <Button variant="outline" asChild>
- <Link href="/dashboard">
- <ArrowLeft className="h-4 w-4 mr-1.5" aria-hidden="true" />
- Kembali ke Dashboard
- </Link>
- </Button>
- <Button onClick={fetchResume}>Coba Lagi</Button>
- </div>
- </div>
- );
- }
-
- return (
- <div className="max-w-3xl space-y-6">
- <div className="flex items-center gap-3">
- <Button variant="ghost" size="icon" asChild>
- <Link href="/dashboard" aria-label="Kembali ke Dashboard">
- <ArrowLeft className="h-4 w-4" aria-hidden="true" />
- </Link>
- </Button>
- <h1 className="text-xl font-semibold text-foreground truncate">
- {resume.title}
- </h1>
- </div>
-
- <ResumeFormTabs
- resumeId={id}
- resume={resume}
- onResumeUpdated={setResume}
- />
-
- <nav aria-label="Fitur AI dan Export">
- <p className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
- Fitur AI &amp; Export
- </p>
- <div className="flex flex-wrap gap-2">
- {AI_LINKS.map(({ href, label, icon: Icon }) => (
- <Button key={label} variant="outline" size="sm" asChild>
- <Link href={href(id)} className="gap-2">
- <Icon className="h-4 w-4" aria-hidden="true" />
- {label}
- </Link>
- </Button>
- ))}
- </div>
- </nav>
-
- <ShareToggle
- resumeId={id}
- initialIsPublic={resume.is_public}
- initialSlug={resume.public_slug ?? null}
- onUpdated={(isPublic, slug) =>
- setResume((r) => (r ? { ...r, is_public: isPublic, public_slug: slug } : r))
- }
- />
- </div>
- );
+  const { id } = useParams<{ id: string }>();
+  return <ResumeEditor key={id} id={id} />;
 }
 
+function ResumeEditor({ id }: { id: string }) {
+  const [resume, setResume] = useState<Resume | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [failed, setFailed] = useState(false);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    apiClient.get<{ data: { resume: Resume } }>(`/api/resumes/${id}`, {
+      signal: controller.signal,
+    }).then(({ data }) => {
+      if (!controller.signal.aborted) {
+        if (data.data.resume) setResume(data.data.resume);
+        else setFailed(true);
+      }
+    }).catch(() => {
+      if (!controller.signal.aborted) setFailed(true);
+    });
+    return () => controller.abort();
+  }, [id, attempt]);
+
+  function updateResume(changes: Partial<Resume>) {
+    setResume(current => current && { ...current, ...changes });
+  }
+
+  if (failed) {
+    return (
+      <div className="mx-auto max-w-md space-y-4">
+        <Alert variant="destructive">
+          <AlertTitle>Gagal memuat resume</AlertTitle>
+          <AlertDescription>Periksa koneksi internet dan coba lagi.</AlertDescription>
+        </Alert>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" asChild>
+            <Link href="/dashboard"><ArrowLeft aria-hidden />Kembali ke Dashboard</Link>
+          </Button>
+          <Button onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>
+            Coba lagi
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!resume) {
+    return (
+      <div className="mx-auto max-w-5xl space-y-5" aria-busy="true">
+        <Skeleton className="h-10 w-48" />
+        <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-96 w-full" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-5">
+      <header className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+          <Button variant="outline" size="icon" className="size-10 shrink-0 shadow-none" asChild>
+            <Link href="/dashboard" aria-label="Kembali ke Dashboard"><ArrowLeft aria-hidden /></Link>
+          </Button>
+          <h1 className="truncate pb-1 max-[360px]:text-[1.65rem]!" title={resume.title}>
+            {resume.title === 'Untitled Resume' ? <>Edit <em>resume</em></> : resume.title}
+          </h1>
+        </div>
+        <div className="flex shrink-0 gap-2">
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="outline" className="h-10 px-3 shadow-none sm:px-4" title="Bagikan resume" aria-label="Bagikan resume">
+                {resume.is_public ? <Globe2 aria-hidden /> : <Share2 aria-hidden />}
+                <span className="hidden sm:inline">Bagikan</span>
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="w-[calc(100%-2rem)] rounded-2xl p-4 sm:rounded-3xl sm:p-6">
+              <DialogHeader className="text-left">
+                <DialogTitle>Bagikan resume</DialogTitle>
+                <DialogDescription>
+                  Jika akses publik aktif, siapa pun yang memiliki tautan bisa melihat resume dan informasi kontak yang sudah kamu simpan.
+                </DialogDescription>
+              </DialogHeader>
+              <ShareToggle
+                resumeId={id}
+                initialIsPublic={resume.is_public}
+                initialSlug={resume.public_slug}
+                onUpdated={(is_public, public_slug) => updateResume({ is_public, public_slug })}
+              />
+            </DialogContent>
+          </Dialog>
+          <Button className="h-10 px-3 sm:px-5" asChild>
+            <Link href={`/resumes/${id}/export`} title="Ekspor PDF" aria-label="Ekspor PDF">
+              <FileDown aria-hidden /><span className="hidden sm:inline">Ekspor PDF</span>
+            </Link>
+          </Button>
+        </div>
+      </header>
+
+      <ResumeFormTabs resumeId={id} resume={resume} onResumeUpdated={updateResume} />
+
+      <nav aria-label="Alat bantu resume" className="grid gap-3 sm:grid-cols-2">
+        {tools.map(({ path, label, icon: Icon }) => (
+          <Link
+            key={path}
+            href={`/resumes/${id}/ai/${path}`}
+            className="group flex items-center gap-3 rounded-2xl border p-3 pr-5 text-sm font-medium transition-colors hover:bg-muted"
+          >
+            <span className="rounded-xl bg-accent p-2.5 text-(--blue)"><Icon className="size-5" aria-hidden /></span>
+            {label}
+            <ArrowUpRight aria-hidden className="ml-auto size-4 text-muted-foreground group-hover:text-foreground" />
+          </Link>
+        ))}
+      </nav>
+    </div>
+  );
+}

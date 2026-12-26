@@ -1,66 +1,16 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Plus, AlertCircle, FileText, LayoutDashboard } from 'lucide-react';
-
-import { useResumes } from '@/hooks/useResumes';
-import { useAuth } from '@/hooks/useAuth';
-import { ResumeCard } from '@/components/resume/ResumeCard';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { CreditBadge } from '@/components/layout/CreditBadge';
-
-// ─── Loading skeleton ─────────────────────────────────────────────────────────
-
-function DashboardSkeleton() {
-  return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {Array.from({ length: 3 }).map((_, i) => (
-        <div key={i} className="space-y-3 rounded-xl border bg-background p-4">
-          <Skeleton className="h-5 w-3/4" />
-          <Skeleton className="h-4 w-1/2" />
-          <div className="flex gap-2 pt-2">
-            <Skeleton className="h-8 flex-1" />
-            <Skeleton className="h-8 flex-1" />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-// ─── Empty state ──────────────────────────────────────────────────────────────
-
-function EmptyState({ onCreateClick, disabled }: { onCreateClick: () => void; disabled: boolean }) {
-  return (
-    <div className="animate-fade-in-up relative flex flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed bg-background py-16 text-center">
-      {/* Decorative gradient glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-20 left-1/2 h-48 w-72 -translate-x-1/2 rounded-full bg-gradient-to-tr from-teal-500/10 via-emerald-500/10 to-teal-400/10 blur-3xl"
-      />
-      <span className="relative mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500/15 via-emerald-500/15 to-teal-400/15">
-        <FileText className="h-8 w-8 text-muted-foreground/70" aria-hidden="true" />
-      </span>
-      <h3 className="relative mb-1 text-lg font-semibold">Belum ada resume</h3>
-      <p className="relative mb-6 max-w-xs text-sm leading-relaxed text-muted-foreground">
-        Buat resume pertamamu dan mulai perjalanan karier profesionalmu.
-      </p>
-      <Button
-        onClick={onCreateClick}
-        disabled={disabled}
-        className="relative gap-2 bg-gradient-to-r from-teal-500 to-emerald-500 text-white shadow-md hover:from-teal-600 hover:to-emerald-600 hover:shadow-lg transition-all duration-200"
-      >
-        <Plus className="h-4 w-4" aria-hidden="true" />
-        Buat Resume Pertama
-      </Button>
-    </div>
-  );
-}
-
-// ─── Page ─────────────────────────────────────────────────────────────────────
+import Link from "next/link";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { FilePlus2, FileSearch, LoaderCircle, Plus, Search } from "lucide-react";
+import { useResumes } from "@/hooks/useResumes";
+import { useAuth } from "@/hooks/useAuth";
+import { ResumeCard } from "@/components/resume/ResumeCard";
+import { Skeleton } from "@/components/ui/skeleton";
+import { CreditBadge } from "@/components/layout/CreditBadge";
+import brand from "@/components/landing/Brand.module.css";
+import { WorkspaceBanner } from "@/components/layout/WorkspaceBanner";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -68,127 +18,112 @@ export default function DashboardPage() {
   const { user: authUser } = useAuth();
   const [isCreating, setIsCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
 
-  const noCredits = user.plan === 'free' && user.resume_credits === 0;
+  const firstName = authUser?.name?.trim().split(/\s+/)[0];
+  const noCredits = user.plan === "free" && user.resume_credits === 0;
+  const matches = resumes.filter((resume) =>
+    (resume.title || "Tanpa judul").toLowerCase().includes(query.trim().toLowerCase()),
+  );
 
   async function handleCreateResume() {
-    if (noCredits) return;
-
+    if (noCredits || isCreating || isLoading) return;
     setIsCreating(true);
     setCreateError(null);
     try {
       const resume = await createResume();
       router.push(`/resumes/${resume.id}`);
-    } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : 'Gagal membuat resume. Silakan coba lagi.';
-      setCreateError(message);
-    } finally {
+    } catch (err) {
+      setCreateError(err instanceof Error ? err.message : "Gagal membuat resume. Silakan coba lagi.");
       setIsCreating(false);
     }
   }
 
-  const displayName = authUser?.name?.trim();
-
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      {/* Header with decorative gradient */}
-      <div className="relative overflow-hidden rounded-xl border bg-card p-5 shadow-sm sm:p-6">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-gradient-to-tr from-teal-500/15 via-emerald-500/10 to-teal-400/15 blur-3xl"
-        />
-        <div className="relative flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="mb-0.5 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              <LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" />
-              Dashboard
-            </p>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Selamat datang kembali{displayName ? `, ${displayName}` : ''}
-            </h1>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              Kelola semua resume kamu di sini.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3">
-            {!isLoading && (
-              <CreditBadge plan={user.plan} credits={user.resume_credits} />
-            )}
-            <Button
-              onClick={handleCreateResume}
-              disabled={noCredits || isCreating || isLoading}
-              className="gap-2 bg-gradient-to-r from-teal-500 to-emerald-500 text-white shadow-md hover:from-teal-600 hover:to-emerald-600 hover:shadow-lg transition-all duration-200"
-            >
-              {isCreating ? (
-                <>
-                  <span
-                    className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
-                    aria-hidden="true"
-                  />
-                  Membuat...
-                </>
-              ) : (
-                <>
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  Buat Resume Baru
-                </>
-              )}
-            </Button>
-          </div>
-        </div>
+    <div className="mx-auto max-w-6xl">
+      <div className="mb-6 flex items-center justify-between gap-2">
+        <p className="text-xl font-semibold tracking-tight sm:text-2xl">Dashboard</p>
+        {!isLoading && <CreditBadge plan={user.plan} credits={user.resume_credits} />}
       </div>
 
-      {/* No-credit alert — shown for free users with 0 credits */}
-      {!isLoading && noCredits && (
-        <Alert variant="destructive">
-          <AlertCircle className="h-4 w-4" aria-hidden="true" />
-          <AlertTitle>Kredit resume habis</AlertTitle>
-          <AlertDescription>
-            Kamu telah menggunakan semua kredit gratis.{' '}
-            <a href="/pricing" className="font-medium underline underline-offset-2">
-              Upgrade ke Pro
-            </a>{' '}
-            untuk membuat resume tanpa batas.
-          </AlertDescription>
-        </Alert>
-      )}
-
-      {/* Create error */}
-      {createError && (
-        <Alert variant="destructive">
-          <AlertCircle className="h-4 w-4" aria-hidden="true" />
-          <AlertTitle>Terjadi kesalahan</AlertTitle>
-          <AlertDescription>{createError}</AlertDescription>
-        </Alert>
-      )}
-
-      {/* Content */}
-      {isLoading ? (
-        <DashboardSkeleton />
-      ) : resumes.length === 0 ? (
-        <EmptyState onCreateClick={handleCreateResume} disabled={noCredits} />
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {resumes.map((resume, index) => (
-            <div
-              key={resume.id}
-              className="animate-fade-in-up"
-              style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}
-            >
-              <ResumeCard resume={resume} onDelete={deleteResume} />
-            </div>
-          ))}
+      <WorkspaceBanner>
+        <h1>
+          {firstName ? <>Halo, <em>{firstName}!</em></> : "Selamat datang!"}
+        </h1>
+        <p className="mt-3 text-[0.96rem] text-(--subtle) sm:text-base">
+          Buat resume baru atau cek skor ATS resumemu.
+        </p>
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={handleCreateResume}
+            disabled={noCredits || isCreating || isLoading}
+            className={`${brand.button} flex max-sm:w-full`}
+          >
+            {isCreating ? <LoaderCircle className="animate-spin" size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
+            {isCreating ? "Membuat…" : "Buat Resume Baru"}
+          </button>
+          <Link
+            href="/resumes/analyze"
+            className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-(--line) bg-(--paper) px-5 py-2.5 text-[0.9375rem] font-medium tracking-tight transition-colors hover:text-(--blue) max-sm:w-full"
+          >
+            <FileSearch size={17} aria-hidden="true" /> Analisis Resume
+          </Link>
         </div>
-      )}
+      </WorkspaceBanner>
 
-      {/* Resume count footer */}
-      {!isLoading && resumes.length > 0 && (
-        <p className="text-right text-xs text-muted-foreground">
-          {resumes.length} resume tersimpan
+      {(createError || (!isLoading && noCredits)) && (
+        <p role="alert" className="mt-5 rounded-xl bg-rose-500/10 p-4 text-sm text-(--error)">
+          {createError || "Kredit resume gratis habis. Kamu masih bisa mengedit resume yang tersimpan."}
         </p>
       )}
+
+      <section className="mt-9" aria-labelledby="resume-title">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+          <h2 id="resume-title" className="flex items-center gap-3 text-xl font-semibold tracking-tight sm:text-2xl">
+            Resume Saya
+            {!isLoading && (
+              <span className="rounded-lg bg-(--tint) px-2.5 py-1 text-sm text-(--blue)">{resumes.length}</span>
+            )}
+          </h2>
+          {resumes.length > 0 && (
+            <div className="relative max-sm:w-full">
+              <Search size={17} className="absolute top-3 left-3.5 text-(--subtle)" aria-hidden="true" />
+              <input
+                type="search" value={query} onChange={(event) => setQuery(event.target.value)}
+                placeholder="Cari resume…" aria-label="Cari resume"
+                className="h-10 w-full rounded-xl border pr-3 pl-10 text-sm outline-none focus:border-(--blue) focus:ring-2 focus:ring-(--blue)/15 sm:w-60"
+              />
+            </div>
+          )}
+        </div>
+        {isLoading ? (
+          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-label="Memuat resume">
+            {[0, 1, 2].map((i) => <Skeleton key={i} className="h-60 rounded-2xl" />)}
+          </div>
+        ) : !resumes.length ? (
+          <div className="flex flex-col items-center rounded-3xl border border-dashed px-6 py-14 text-center">
+            <span className="mb-5 grid size-16 place-items-center rounded-2xl bg-(--tint) text-(--blue)">
+              <FilePlus2 size={30} aria-hidden="true" />
+            </span>
+            <h3 className="text-lg font-semibold tracking-tight">Belum ada resume</h3>
+            <p className="mt-2 max-w-sm text-sm leading-relaxed text-(--subtle)">
+              Resume yang kamu buat akan tersimpan di sini. Sudah punya file PDF atau DOCX?
+            </p>
+            <Link href="/resumes/analyze" className="mt-3 text-sm font-semibold text-(--blue) hover:underline">
+              Unggah dan analisis resume
+            </Link>
+          </div>
+        ) : !matches.length ? (
+          <p role="status" className="py-12 text-center text-(--subtle)">Tidak ada resume dengan judul tersebut.</p>
+        ) : (
+          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {matches.map((resume) => (
+              <ResumeCard key={resume.id} resume={resume} onDelete={deleteResume} />
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

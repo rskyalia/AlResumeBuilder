@@ -1,0 +1,70 @@
+.theme {
+  --paper: hsl(var(--background));
+  --ink: hsl(var(--foreground));
+  --subtle: hsl(var(--muted-foreground));
+  --blue: #345980;
+  --error: #bc1747;
+  --tint: hsl(var(--muted));
+  --line: hsl(var(--border));
+  --action: hsl(var(--primary));
+  --action-ink: hsl(var(--primary-foreground));
+  --sky: #e4ecff;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+}
+
+:global(.dark) .theme {
+  --blue: #aacdf2;
+  --error: #ff9db4;
+  --sky: #253b54;
+}
+
+.theme h1,
+.title {
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.theme :is(a, button):focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 4px;
+}
+
+.button {
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  min-height: 2.875rem;
+  padding: 0.7rem 1.45rem;
+  border-radius: 999px;
+  background: var(--action);
+  color: var(--action-ink);
+  font-size: 0.9375rem;
+  font-weight: 450;
+  letter-spacing: -0.015em;
+  transition: background 160ms, box-shadow 160ms;
+}
+
+.button:not(:disabled):hover {
+  background: color-mix(in srgb, var(--action) 70%, var(--blue));
+  box-shadow: 0 5px 16px #0f254021;
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.button:not(:disabled) {
+  cursor: pointer;
+}
+
+.scenery {
+  filter: saturate(0.76);
+}
+
+:global(.dark) .scenery {
+  filter: brightness(0.42) saturate(0.65);
+}

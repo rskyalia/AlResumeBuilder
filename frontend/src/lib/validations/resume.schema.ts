@@ -5,11 +5,11 @@ import { z } from 'zod';
 // ---------------------------------------------------------------------------
 
 export const personalInfoSchema = z.object({
-  title: z.string().min(1, 'Judul resume tidak boleh kosong').max(100),
-  full_name: z.string().min(1, 'Nama lengkap tidak boleh kosong').max(100),
-  phone: z.string().max(20).optional().nullable(),
-  address: z.string().max(255).optional().nullable(),
-  summary: z.string().max(2000).optional().nullable(),
+  title: z.string().trim().min(1, 'Isi judul resume.').max(100, 'Judul maksimal 100 karakter.'),
+  full_name: z.string().trim().min(1, 'Isi nama lengkap.').max(100, 'Nama maksimal 100 karakter.'),
+  phone: z.string().max(20, 'Nomor telepon maksimal 20 karakter.').optional().nullable(),
+  address: z.string().max(255, 'Alamat maksimal 255 karakter.').optional().nullable(),
+  summary: z.string().max(2000, 'Ringkasan maksimal 2000 karakter.').optional().nullable(),
   template: z.string(),
 });
 

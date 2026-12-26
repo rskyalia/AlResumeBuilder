@@ -142,9 +142,9 @@ export default function ExportPage() {
  className={[
  'rounded-2xl border p-4 text-left transition-all duration-200',
  'hover:border-border/40 hover:bg-muted/50',
- 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40',
+ 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
  isSelected
- ? 'border-teal-500/40 dark:bg-teal-500/8 bg-teal-500/12'
+ ? 'border-primary/40 bg-accent'
  : 'border-border bg-background',
  ].join(' ')}
  >
@@ -153,7 +153,7 @@ export default function ExportPage() {
  {template.name}
  </span>
  {template.is_pro && (
- <span className="rounded-full dark:bg-teal-500/15 bg-teal-500/10 px-2 py-0.5 text-xs font-medium text-teal-600 dark:text-teal-400 border border-teal-500/20">
+ <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-accent-foreground border border-border">
  Pro
  </span>
  )}

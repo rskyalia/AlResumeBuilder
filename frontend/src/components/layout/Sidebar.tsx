@@ -1,176 +1,146 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard,
-  FileText,
-  LogOut,
-  ChevronDown,
-  Plus,
-  BarChart3,
-  Sun,
-  Moon,
-} from 'lucide-react';
+  BriefcaseBusiness, ChevronDown, FileSearch, FileText, LayoutDashboard, LogOut, Menu, Plus,
+} from "lucide-react";
+import { Brand } from "@/components/landing/Brand";
+import { ThemeToggle } from "@/components/landing/ThemeToggle";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useAuth } from "@/hooks/useAuth";
+import { useResumes } from "@/hooks/useResumes";
+import { CreditBadge } from "./CreditBadge";
+import styles from "./Workspace.module.css";
 
-import { cn } from '@/lib/utils';
-import { CreditBadge } from '@/components/layout/CreditBadge';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
-import { useAuthContext } from '@/contexts/AuthContext';
-import { useResumes } from '@/hooks/useResumes';
-import { useTheme } from '@/hooks/useTheme';
-
-export function Sidebar() {
-  const pathname = usePathname();
-  const { user, logout } = useAuthContext();
-  const { resumes, isLoading: resumesLoading } = useResumes();
-  const { theme, toggleTheme } = useTheme();
-  const [resumeDropdownOpen, setResumeDropdownOpen] = useState(true);
-
-  const isResumeActive =
-    pathname.startsWith('/resumes/') &&
-    !pathname.startsWith('/resumes/analyze') &&
-    !pathname.startsWith('/resumes/new');
-
-  const navItemClass = (active: boolean) =>
-    cn(
-      'flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors w-full',
-      active
-        ? 'bg-primary/10 text-primary'
-        : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
-    );
-
+function ResumeLinks() {
+  const { resumes, isLoading, user } = useResumes();
   return (
-    <aside className="flex h-full w-56 shrink-0 flex-col border-r bg-card">
-      {/* Brand */}
-      <div className="flex h-14 items-center px-4 gap-2.5">
-        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary shadow-sm">
-          <FileText className="h-3.5 w-3.5 text-primary-foreground" aria-hidden="true" />
-        </span>
-        <Link
-          href="/dashboard"
-          className="text-sm font-semibold text-foreground hover:opacity-80 transition-opacity"
-        >
-          AlresumeBuilder
-        </Link>
-      </div>
-
-      <Separator />
-
-      <nav className="flex flex-col gap-0.5 p-2 flex-1" aria-label="Main navigation">
-        {/* Dashboard */}
-        <Link
-          href="/dashboard"
-          className={navItemClass(pathname === '/dashboard')}
-          aria-current={pathname === '/dashboard' ? 'page' : undefined}
-        >
-          <LayoutDashboard className="h-4 w-4 shrink-0" aria-hidden="true" />
-          Dashboard
-        </Link>
-
-        {/* Resume Saya dropdown */}
-        <div>
-          <button
-            type="button"
-            onClick={() => setResumeDropdownOpen((prev) => !prev)}
-            className={navItemClass(isResumeActive)}
-            aria-expanded={resumeDropdownOpen}
-          >
-            <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="flex-1 text-left">Resume Saya</span>
-            <ChevronDown
-              className={cn(
-                'h-4 w-4 shrink-0 transition-transform duration-200',
-                resumeDropdownOpen && 'rotate-180',
-              )}
-              aria-hidden="true"
-            />
-          </button>
-
-          {resumeDropdownOpen && (
-            <div className="ml-3 mt-0.5 border-l pl-3 space-y-0.5">
-              {resumesLoading ? (
-                <p className="px-2 py-1.5 text-xs text-muted-foreground">Memuat...</p>
-              ) : resumes.length === 0 ? (
-                <p className="px-2 py-1.5 text-xs text-muted-foreground">Belum ada resume</p>
-              ) : (
-                resumes.map((resume) => (
-                  <Link
-                    key={resume.id}
-                    href={`/resumes/${resume.id}`}
-                    className={cn(
-                      'flex items-center rounded-md px-2 py-1.5 text-sm transition-colors truncate',
-                      pathname === `/resumes/${resume.id}`
-                        ? 'bg-primary/10 text-primary font-medium'
-                        : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
-                    )}
-                    title={resume.title || 'Untitled Resume'}
-                  >
-                    {resume.title || 'Untitled Resume'}
-                  </Link>
-                ))
-              )}
-              <Link
-                href="/resumes/new"
-                className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-sm text-primary hover:bg-primary/10 transition-colors"
-              >
-                <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                Resume Baru
-              </Link>
-            </div>
+    <div className="my-1 ml-5 space-y-1 border-l pl-4 text-sm text-(--subtle)">
+      {isLoading ? <p className="py-2">Memuat…</p> : (
+        <>
+          {!resumes.length && <p className="py-2 text-xs">Belum ada resume</p>}
+          {resumes.map(({ id, title }) => (
+            <Link key={id} href={`/resumes/${id}`} className="block truncate py-2 hover:text-(--blue)">
+              {title || "Tanpa judul"}
+            </Link>
+          ))}
+          {(user.plan === "pro" || user.resume_credits > 0) && (
+            <Link href="/resumes/new" className="flex items-center gap-1.5 py-2 text-(--blue)">
+              <Plus size={16} aria-hidden="true" /> Resume Baru
+            </Link>
           )}
-        </div>
-
-        {/* Analisis Resume */}
-        <Link
-          href="/resumes/analyze"
-          className={navItemClass(pathname === '/resumes/analyze')}
-          aria-current={pathname === '/resumes/analyze' ? 'page' : undefined}
-        >
-          <BarChart3 className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span className="flex-1">Analisis Resume</span>
-          <span className="inline-flex items-center rounded-full border border-amber-400/40 bg-amber-400/10 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-amber-500">
-            Beta
-          </span>
-        </Link>
-      </nav>
-
-      <Separator />
-
-      {/* Footer */}
-      <div className="flex flex-col gap-1 p-2">
-        {user && (
-          <div className="px-1 py-1">
-            <CreditBadge plan={user.plan} credits={user.resume_credits} />
-          </div>
-        )}
-        <button
-          type="button"
-          onClick={toggleTheme}
-          className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors w-full"
-          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-        >
-          {theme === 'dark' ? (
-            <Sun className="h-4 w-4 shrink-0" aria-hidden="true" />
-          ) : (
-            <Moon className="h-4 w-4 shrink-0" aria-hidden="true" />
-          )}
-          {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
-        </button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="justify-start gap-2.5 text-muted-foreground hover:text-foreground"
-          onClick={() => logout()}
-        >
-          <LogOut className="h-4 w-4" aria-hidden="true" />
-          Keluar
-        </Button>
-      </div>
-    </aside>
+        </>
+      )}
+    </div>
   );
 }
 
-export default Sidebar;
+function Navigation({ close }: { close?: () => void }) {
+  const path = usePathname();
+  const { user, logout } = useAuth();
+  const [expanded, setExpanded] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const item = (active: boolean) =>
+    `flex w-full cursor-pointer items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium transition-colors ${
+      active ? "bg-accent text-(--blue)" : "text-(--subtle) hover:bg-(--tint) hover:text-(--ink)"
+    }`;
+
+  async function signOut() {
+    setLeaving(true);
+    try {
+      await logout();
+    } catch {
+      // AuthProvider clears the local session even if the API is unavailable.
+    }
+    window.location.replace("/login");
+  }
+
+  return (
+    <>
+      <div className="flex min-h-20 items-center px-2" onClick={close}>
+        <Brand href="/dashboard" />
+      </div>
+      <nav
+        aria-label="Navigasi aplikasi"
+        className="-mx-2 min-h-0 flex-1 space-y-1 overflow-y-auto px-2 py-5"
+        onClick={(event) => {
+          if ((event.target as Element).closest("a")) close?.();
+        }}
+      >
+        <Link href="/dashboard" aria-current={path === "/dashboard" ? "page" : undefined} className={item(path === "/dashboard")}>
+          <LayoutDashboard size={18} aria-hidden="true" /> Dashboard
+        </Link>
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+          className={item(path.startsWith("/resumes/") && path !== "/resumes/analyze")}
+        >
+          <FileText size={18} aria-hidden="true" /> Resume Saya
+          <ChevronDown size={16} className={`ml-auto ${expanded ? "rotate-180" : ""}`} aria-hidden="true" />
+        </button>
+        {expanded && <ResumeLinks />}
+        <Link href="/resumes/analyze" aria-current={path === "/resumes/analyze" ? "page" : undefined} className={item(path === "/resumes/analyze")}>
+          <FileSearch size={18} aria-hidden="true" /> Analisis Resume
+          <span className="ml-auto text-xs text-(--blue)">Beta</span>
+        </Link>
+        <Link href="/dashboard/loker" aria-current={path.startsWith("/dashboard/loker") ? "page" : undefined} className={item(path.startsWith("/dashboard/loker"))}>
+          <BriefcaseBusiness size={18} aria-hidden="true" /> Loker
+        </Link>
+      </nav>
+      <div className="border-t py-4">
+        {user && (
+          <div className="mb-3 flex items-center gap-3 px-2">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-base font-semibold text-(--blue)">
+              {user.name.trim().charAt(0).toUpperCase()}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold">{user.name}</p>
+              <p className="truncate text-xs text-(--subtle)">{user.email}</p>
+            </div>
+          </div>
+        )}
+        {user && path !== "/dashboard" && (
+          <CreditBadge plan={user.plan} credits={user.resume_credits} className="mb-3 ml-2" />
+        )}
+        <div className="flex items-center justify-between gap-2">
+          <button type="button" disabled={leaving} className={item(false)} onClick={signOut}>
+            <LogOut size={17} aria-hidden="true" /> {leaving ? "Keluar…" : "Keluar"}
+          </button>
+          <div className="hidden lg:block"><ThemeToggle /></div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+export function Sidebar() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <aside className="hidden w-64 shrink-0 flex-col border-r px-4 lg:flex">
+        <Navigation />
+      </aside>
+      <header className="flex h-17 shrink-0 items-center justify-between border-b px-4 lg:hidden">
+        <Brand href="/dashboard" />
+        <div className="flex items-center">
+          <ThemeToggle />
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger className="grid size-10 place-items-center" aria-label="Buka menu">
+              <Menu size={23} aria-hidden="true" />
+            </DialogTrigger>
+            <DialogContent
+              className={`${styles.workspace} top-0 left-0 flex h-dvh w-76 max-w-[94vw] translate-x-0 translate-y-0 flex-col gap-0 border-0 px-4 py-0 sm:rounded-none`}
+              aria-describedby={undefined}
+            >
+              <DialogTitle className="sr-only">Menu aplikasi</DialogTitle>
+              <Navigation close={() => setOpen(false)} />
+            </DialogContent>
+          </Dialog>
+        </div>
+      </header>
+    </>
+  );
+}

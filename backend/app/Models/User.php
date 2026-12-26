@@ -54,6 +54,16 @@ class User extends Authenticatable
         return $this->hasMany(DailyAiUsage::class);
     }
 
+    public function savedJobs(): HasMany
+    {
+        return $this->hasMany(SavedJob::class);
+    }
+
+    public function jobSearchPreferences(): HasMany
+    {
+        return $this->hasMany(JobSearchPreference::class);
+    }
+
     public function isPro(): bool
     {
         return $this->plan === 'pro';

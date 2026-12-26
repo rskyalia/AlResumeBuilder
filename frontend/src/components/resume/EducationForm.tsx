@@ -241,7 +241,7 @@ function EducationModal({ open, onOpenChange, initial, onSave }: EducationModalP
  <Button 
  type="submit" 
  disabled={submitting}
- className="bg-gradient-to-r from-teal-500 to-emerald-500 text-white shadow-md hover:from-teal-600 hover:to-emerald-600 hover:shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+ className="h-11 px-6"
  >
  {submitting ? 'Menyimpan...' : 'Simpan'}
  </Button>

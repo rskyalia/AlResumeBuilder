@@ -6,9 +6,11 @@ use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\CreditController;
 use App\Http\Controllers\EducationController;
 use App\Http\Controllers\ExperienceController;
+use App\Http\Controllers\JobDiscoveryController;
 use App\Http\Controllers\PDFController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ResumeController;
+use App\Http\Controllers\SavedJobController;
 use App\Http\Controllers\ShareController;
 use App\Http\Controllers\SkillController;
 use App\Http\Controllers\UploadController;
@@ -70,6 +72,17 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::delete('/resumes/{resume}/photo', [UploadController::class, 'deletePhoto']);
     Route::post('/resumes/{resume}/certificates/{certificate}/file', [UploadController::class, 'uploadCertificateFile']);
     Route::delete('/resumes/{resume}/certificates/{certificate}/file', [UploadController::class, 'deleteCertificateFile']);
+
+    // Job discovery (Loker feature)
+    Route::prefix('resumes/{resume}/jobs')->group(function (): void {
+        Route::post('/analyze', [JobDiscoveryController::class, 'analyzeResume']);
+        Route::get('/preferences', [JobDiscoveryController::class, 'getPreferences']);
+        Route::put('/preferences', [JobDiscoveryController::class, 'updatePreferences']);
+        Route::get('/search', [JobDiscoveryController::class, 'searchJobs']);
+    });
+
+    // Saved jobs
+    Route::apiResource('saved-jobs', SavedJobController::class);
 });
 
 // Public resume view — no auth required (Req 9.2, 9.3, 9.4)

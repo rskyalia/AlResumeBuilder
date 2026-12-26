@@ -79,7 +79,7 @@ export default function AISummaryPage() {
           </Link>
         </Button>
         <h1 className="text-xl font-semibold text-foreground sm:text-2xl">
-          AI <span className="text-gradient-ai">Summary</span>
+          AI <em>Summary</em>
         </h1>
       </div>
 
@@ -106,7 +106,7 @@ export default function AISummaryPage() {
         <Button
           onClick={handleGenerate}
           disabled={isInFlight}
-          className="gap-2 bg-gradient-to-r from-teal-500 to-emerald-500 text-white shadow-md hover:from-teal-600 hover:to-emerald-600 hover:shadow-lg transition-all duration-200"
+          className="gap-2 h-11 px-6"
         >
           <Sparkles className="h-4 w-4" aria-hidden="true" />
           Generate AI Summary

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { BarChart3, RefreshCw, ArrowLeft, Wand2, Loader2, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 
+import { WorkspaceBanner } from '@/components/layout/WorkspaceBanner';
 import { Button } from '@/components/ui/button';
 import { FileUploadZone } from '@/components/ui/file-upload-zone';
 import { DetailedAnalysisCard } from '@/components/ai/DetailedAnalysisCard';
@@ -50,29 +51,22 @@ export default function AnalyzeResumePage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      {/* Header */}
-      <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" asChild>
-          <Link href="/dashboard" aria-label="Kembali ke Dashboard">
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </Button>
-        <h1 className="text-xl font-semibold text-foreground sm:text-2xl">
-          Analisis <span className="text-primary">Resume</span>
-        </h1>
-      </div>
-
-      <p className="max-w-lg text-sm leading-relaxed text-muted-foreground">
-        Upload resume kamu dalam format PDF atau DOCX. AI akan menganalisis skor ATS,
-        mengevaluasi setiap bagian, mendeteksi kata kunci, dan mengekstrak data resume
-        agar bisa langsung diedit di builder.
-      </p>
+    <div className="mx-auto max-w-4xl space-y-6">
+      <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft size={16} aria-hidden="true" /> Kembali ke Dashboard
+      </Link>
+      <WorkspaceBanner>
+        <h1>Analisis <em>Resume</em></h1>
+        <p className="mt-3 max-w-sm leading-relaxed text-muted-foreground">
+          Unggah resume untuk cek skor ATS, tinjau kata kunci, dan lihat saran AI.
+        </p>
+      </WorkspaceBanner>
 
       {/* Upload zone — only shown while idle or after failure */}
       {(status === 'idle' || status === 'failed') && (
         <>
           <FileUploadZone
+            file={selectedFile}
             onFileSelect={setSelectedFile}
             disabled={isAnalyzing}
           />

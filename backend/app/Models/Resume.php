@@ -75,4 +75,14 @@ class Resume extends Model
     {
         return $this->hasMany(AiJob::class);
     }
+
+    public function savedJobs(): HasMany
+    {
+        return $this->hasMany(SavedJob::class);
+    }
+
+    public function jobSearchPreference(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(JobSearchPreference::class);
+    }
 }
